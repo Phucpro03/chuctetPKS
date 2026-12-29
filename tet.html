@@ -2210,14 +2210,24 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
           ctx.drawImage(logoImg, -lw / 2, -118, lw, lh);
         }
 
+        const glowR = Math.min(180, W * 0.36);
+        const heroGlow = ctx.createRadialGradient(0, -14, 10, 0, -14, glowR);
+        heroGlow.addColorStop(0, "rgba(250, 204, 21, 0.38)");
+        heroGlow.addColorStop(0.5, "rgba(245, 158, 11, 0.14)");
+        heroGlow.addColorStop(1, "rgba(245, 158, 11, 0)");
+        ctx.fillStyle = heroGlow;
+        ctx.beginPath();
+        ctx.arc(0, -14, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
         const grad = ctx.createLinearGradient(0, -45, 0, 35);
         grad.addColorStop(0, "#fef9c3");
         grad.addColorStop(0.5, "#facc15");
         grad.addColorStop(1, "#f59e0b");
 
         ctx.textAlign = "center";
-        ctx.shadowColor = "rgba(250, 204, 21, 0.85)";
-        ctx.shadowBlur = 32;
+        ctx.textBaseline = "alphabetic";
+        ctx.shadowBlur = 0;
         ctx.fillStyle = grad;
         ctx.font = `800 ${Math.min(104, W * 0.16)}px 'Be Vietnam Pro', sans-serif`;
         ctx.fillText("2027", 0, 6);
