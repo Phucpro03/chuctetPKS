@@ -17,11 +17,13 @@
         padding: 0;
       }
 
+      html,
       body {
         background: #0a040d;
         overflow: hidden;
         width: 100vw;
         height: 100vh;
+        height: 100dvh;
         font-family: "Be Vietnam Pro", sans-serif;
         color: #fff;
         user-select: none;
@@ -870,7 +872,7 @@
       const BG_MUSIC_URL = "nhactet.mp3"; // <-- Dán tên file nhạc nền nếu có (VD: "nhactet.mp3")
 
       const MILESTONES_2026 = [
-        { title: "Q1 • 202", desc: "Khởi động bứt phá" },
+        { title: "Q1 • 2027", desc: "Khởi động bứt phá" },
         { title: "Q2 • 2027", desc: "Mở rộng kết nối" },
         { title: "Q3 • 2027", desc: "Vươn tầm công nghệ" },
         { title: "Q4 • 2027", desc: "Chinh phục mục tiêu" },
@@ -917,6 +919,10 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
       let time = 0;
       let lastTime = performance.now();
       let typingTimer = null;
+
+      function getCharScale() {
+        return Math.max(0.5, Math.min(1, W / 780));
+      }
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2096,12 +2102,16 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
           l.y -= l.vy * dt;
           if (l.y < -0.18) l.y = 1.15;
 
-          const lx = l.x * W + Math.sin(t + l.phase) * 18;
+          const mobileLanternScale = Math.max(0.64, Math.min(1, W / 640));
+          const s = l.scale * mobileLanternScale;
+          const pad = (l.milestone ? 52 : 20) * s;
+          const rawLx = l.x * W + Math.sin(t + l.phase) * 18;
+          const lx = Math.max(pad, Math.min(W - pad, rawLx));
           const ly = l.y * H;
 
           ctx.save();
           ctx.translate(lx, ly);
-          ctx.scale(l.scale, l.scale);
+          ctx.scale(s, s);
 
           const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 44);
           g.addColorStop(0, "rgba(254, 240, 138, 0.5)");
@@ -3800,10 +3810,13 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
       if (!show) return;
 
       const groundY = H * 0.85;
+      const lionScale = 1.05 * getCharScale();
+      const leftX = W < 640 ? W * 0.22 : W * 0.28;
+      const rightX = W < 640 ? W * 0.78 : W * 0.72;
       // Lân đỏ - vàng bên trái (hướng vào giữa)
-      drawLionDancer(W * 0.28, groundY, 1.05, 1, t, 0, "#dc2626", "#facc15");
+      drawLionDancer(leftX, groundY, lionScale, 1, t, 0, "#dc2626", "#facc15");
       // Lân vàng - cam bên phải (hướng vào giữa)
-      drawLionDancer(W * 0.72, groundY, 1.05, -1, t, 1.4, "#f59e0b", "#ef4444");
+      drawLionDancer(rightX, groundY, lionScale, -1, t, 1.4, "#f59e0b", "#ef4444");
     }
     // =========================================================================
     // ĐÁM ĐÔNG NGƯỜI LỚN & TRẺ NHỎ CÙNG XEM PHÁO HOA, CHÚC MỪNG NĂM MỚI 2027
@@ -3950,8 +3963,9 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
         { rx: 0.93, dy: 6, s: 1.14, shirt: "#fde047", pants: "#0f172a", child: true,  pose: "wave", ph: 1.4 }
       ];
 
+      const cs = getCharScale();
       crowd.forEach((p) => {
-        drawPerson(W * p.rx, gY + p.dy, p.s, p.shirt, p.pants, "#fde68a", p.child, p.pose, t, p.ph);
+        drawPerson(W * p.rx, gY + p.dy, p.s * cs, p.shirt, p.pants, "#fde68a", p.child, p.pose, t, p.ph);
       });
 
       ctx.restore();
@@ -4042,28 +4056,7 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
 
         drawGroundAndPath(time);
         drawWinterHills(Math.max(0, 1 - story.springBgAlpha));
-        drawGroundAndPath(time);
-        drawWinterHills(Math.max(0, 1 - story.springBgAlpha));
         drawNoelWoodenHouse(time, Math.max(0, 1 - story.springBgAlpha));
-        drawWinterFence(
-          W * 0.02,
-          H * 0.85,
-          W * 0.3,
-          H * 0.84,
-          Math.max(0, 1 - story.springBgAlpha),
-        );
-        drawWinterFence(
-          W * 0.7,
-          H * 0.84,
-          W * 0.98,
-          H * 0.85,
-          Math.max(0, 1 - story.springBgAlpha),
-        );
-        drawWinterStreetLamp(
-          W * 0.24,
-          H * 0.84,
-          Math.max(0, 1 - story.springBgAlpha),
-        );
         drawWinterFence(
           W * 0.02,
           H * 0.85,
@@ -4114,15 +4107,13 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
           story.stage === "walk_2026" ||
           story.stage === "sky_crack" ||
           story.stage === "sky_shatter";
-          drawCrowdSpectators(time, story.springBgAlpha);
-      drawLionDancePair(time);
-      drawPksBear(story.bearX, groundY, 1.08, bearBob, story.bearOutfit, bearPose, showLantern, isBack);
-drawLionDancePair(time);
-      drawPksBear(story.bearX, groundY, 1.08, bearBob, story.bearOutfit, bearPose, showLantern, isBack);
+        const charScale = getCharScale();
+        drawCrowdSpectators(time, story.springBgAlpha);
+        drawLionDancePair(time);
         drawPksBear(
           story.bearX,
           groundY,
-          1.08,
+          1.08 * charScale,
           bearBob,
           story.bearOutfit,
           bearPose,
@@ -4138,7 +4129,7 @@ drawLionDancePair(time);
         drawGoldenGoat(
           story.goatX,
           story.goatY,
-          1.05,
+          1.05 * charScale,
           story.goatAlpha,
           goatJump,
           isBack,
@@ -4150,7 +4141,7 @@ drawLionDancePair(time);
           drawRedEnvelope(
             story.lixiX,
             story.lixiY,
-            story.lixiScale,
+            story.lixiScale * Math.max(0.68, charScale),
             story.lixiAlpha,
             story.lixiFlapAngle,
             story.flyCardProgress,
