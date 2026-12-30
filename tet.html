@@ -824,6 +824,18 @@
         font-size: 12px;
       }
     }
+    /* Hiệu ứng 3 tấm thiệp khép & thu gọn lại thành 3 quả pháo hoa */
+    .card-overlay.morph-out {
+      pointer-events: none;
+    }
+
+    .card-overlay.morph-out .scroll-wrap,
+    .card-overlay.morph-out .flying-couplet {
+      animation: none !important;
+      transition: transform 0.75s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 0.75s ease !important;
+      transform: scale(0.08) translateY(-40px) rotate(12deg) !important;
+      opacity: 0 !important;
+    }
     </style>
   </head>
   <body>
@@ -4207,7 +4219,7 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
           ctx.fillRect(0, 0, W, H);
           ctx.restore();
         }
-
+        updateAndDrawPKSFinale(dt, now * 0.001);
         requestAnimationFrame(animate);
       }
 
@@ -4236,6 +4248,234 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
         const musicBtn = document.getElementById("musicBtn");
         if (musicBtn) musicBtn.style.opacity = "1";
       });
+    }
+    // =========================================================================
+    // MÀN KẾT HOÀNH TRÁNG: TẮT THIỆP SAU 6S -> 3 PHÁO HOA NỔ CHỮ "P - K - S"
+    // =========================================================================
+    const pksFinale = {
+      active: false,
+      rockets: [],       // 3 quả pháo hoa lớn đang bay lên
+      burstParticles: [],// Hạt sáng văng ra khi nổ
+      settledLetters: [],// Các chữ P, K, S nằm im rực sáng trên trời
+      autoCloseTimer: null
+    };
+
+    // Lấy tọa độ các điểm hạt tạo thành hình chữ cái (P, K, S) bằng canvas ảo
+    function sampleLetterPoints(char, centerX, centerY, fontSize) {
+      const off = document.createElement("canvas");
+      const size = Math.ceil(fontSize * 1.4);
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext("2d");
+
+      octx.fillStyle = "#ffffff";
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.font = `900 ${fontSize}px 'Be Vietnam Pro', 'Playfair Display', sans-serif`;
+      octx.fillText(char, size / 2, size / 2);
+
+      const img = octx.getImageData(0, 0, size, size).data;
+      const pts = [];
+      const step = Math.max(4, Math.floor(fontSize / 26)); // Mật độ hạt vừa đẹp, sắc nét
+
+      for (let y = 0; y < size; y += step) {
+        for (let x = 0; x < size; x += step) {
+          const alpha = img[(y * size + x) * 4 + 3];
+          if (alpha > 150) {
+            pts.push({
+              x: centerX + (x - size / 2),
+              y: centerY + (y - size / 2),
+              size: 1.8 + Math.random() * 1.4,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+      return pts;
+    }
+
+    // Kích hoạt chuỗi: khép 3 tấm thiệp -> phóng 3 pháo hoa P, K, S lần lượt
+    function triggerPKSFinale() {
+      const overlay = document.getElementById("cardOverlay");
+      if (overlay) {
+        overlay.classList.add("morph-out");
+        setTimeout(() => {
+          overlay.classList.remove("show", "morph-out");
+        }, 780);
+      }
+
+      pksFinale.active = true;
+      pksFinale.rockets = [];
+      pksFinale.burstParticles = [];
+      pksFinale.settledLetters = [];
+
+      const centerY = H * 0.14;
+      const spacing = Math.min(180, W * 0.22);
+      const fontSize = Math.min(145, W * 0.18);
+
+      // Vị trí xuất phát (từ 3 tấm thiệp) -> Vị trí nổ trên bầu trời (P - K - S)
+      const plan = [
+        { char: "P", startX: W * 0.25, targetX: W * 0.5 - spacing, delay: 0.35 },
+        { char: "K", startX: W * 0.50, targetX: W * 0.5,           delay: 1.55 },
+        { char: "S", startX: W * 0.75, targetX: W * 0.5 + spacing, delay: 2.75 }
+      ];
+
+      plan.forEach((p) => {
+        pksFinale.rockets.push({
+          char: p.char,
+          x: p.startX,
+          y: H * 0.58,
+          startX: p.startX,
+          startY: H * 0.58,
+          targetX: p.targetX,
+          targetY: centerY,
+          delay: p.delay,
+          elapsed: 0,
+          duration: 0.85,
+          exploded: false,
+          fontSize
+        });
+      });
+    }
+
+    // Hẹn giờ tự động tắt thiệp sau 6 giây kể từ lúc thiệp mở
+    function schedulePKSAutoClose() {
+      clearTimeout(pksFinale.autoCloseTimer);
+      pksFinale.autoCloseTimer = setTimeout(() => {
+        const overlay = document.getElementById("cardOverlay");
+        if (overlay && overlay.classList.contains("show")) {
+          triggerPKSFinale();
+        }
+      }, 15000); // Đúng 6 giây
+    }
+
+    // Theo dõi khi class "show" được thêm vào #cardOverlay để tự đếm 6 giây
+    const cardOverlayEl = document.getElementById("cardOverlay");
+    if (cardOverlayEl) {
+      const obs = new MutationObserver(() => {
+        if (cardOverlayEl.classList.contains("show")) {
+          schedulePKSAutoClose();
+        } else {
+          clearTimeout(pksFinale.autoCloseTimer);
+        }
+      });
+      obs.observe(cardOverlayEl, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    // Cập nhật & vẽ pháo hoa chữ P - K - S trên canvas
+    function updateAndDrawPKSFinale(dt, nowSec) {
+      if (!pksFinale.active) return;
+
+      // 1. Vẽ 3 quả pháo hoa lớn đang bay lên
+      for (const r of pksFinale.rockets) {
+        if (r.exploded) continue;
+        r.elapsed += dt;
+        if (r.elapsed < r.delay) continue;
+
+        const prog = Math.min(1, (r.elapsed - r.delay) / r.duration);
+        const ease = 1 - Math.pow(1 - prog, 3);
+        r.x = r.startX + (r.targetX - r.startX) * ease;
+        r.y = r.startY + (r.targetY - r.startY) * ease;
+
+        // Vẽ đầu pháo hoa rực sáng & đuôi lửa dài
+        ctx.save();
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tailGrad = ctx.createLinearGradient(r.x, r.y, r.x, r.y + 56);
+        tailGrad.addColorStop(0, "rgba(253, 224, 71, 0.95)");
+        tailGrad.addColorStop(1, "rgba(239, 68, 68, 0)");
+        ctx.strokeStyle = tailGrad;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x, r.y + 56);
+        ctx.stroke();
+        ctx.restore();
+
+        // Khi tới đỉnh -> NỔ tung thành chữ P / K / S + tia lửa xung quanh
+        if (prog >= 1) {
+          r.exploded = true;
+
+          // Tia lửa văng tròn tạo cảm giác nổ hoành tráng
+          for (let i = 0; i < 65; i++) {
+            const ang = (Math.PI * 2 * i) / 65 + Math.random() * 0.2;
+            const spd = 90 + Math.random() * 190;
+            pksFinale.burstParticles.push({
+              x: r.targetX,
+              y: r.targetY,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 0.9 + Math.random() * 0.5,
+              maxLife: 1.4,
+              color: i % 3 === 0 ? "#fef08a" : "#fb923c"
+            });
+          }
+
+          // Tạo chữ P / K / S rực sáng vàng nằm im trên bầu trời
+          const pts = sampleLetterPoints(r.char, r.targetX, r.targetY, r.fontSize);
+          pksFinale.settledLetters.push({
+            char: r.char,
+            x: r.targetX,
+            y: r.targetY,
+            fontSize: r.fontSize,
+            points: pts,
+            born: nowSec
+          });
+        }
+      }
+
+      // 2. Vẽ tia lửa vụ nổ
+      for (let i = pksFinale.burstParticles.length - 1; i >= 0; i--) {
+        const p = pksFinale.burstParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 90 * dt; // Trọng lực rơi nhẹ
+        p.life -= dt;
+        if (p.life <= 0) {
+          pksFinale.burstParticles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Vẽ các chữ P - K - S nằm im rực sáng vàng trên bầu trời
+      for (const letter of pksFinale.settledLetters) {
+        const age = nowSec - letter.born;
+        const glowPulse = 0.85 + 0.15 * Math.sin(nowSec * 3.5);
+
+        ctx.save();
+        // Lớp hào quang nền vàng rực dịu mắt
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `900 ${letter.fontSize}px 'Be Vietnam Pro', 'Playfair Display', sans-serif`;
+        ctx.fillStyle = `rgba(253, 224, 71, ${0.18 * glowPulse})`;
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 35;
+        ctx.fillText(letter.char, letter.x, letter.y);
+        ctx.shadowBlur = 0;
+
+        // Các hạt sáng vàng kết thành chữ nằm im lấp lánh nhẹ
+        for (const pt of letter.points) {
+          const twinkle = 0.72 + 0.28 * Math.sin(nowSec * 5 + pt.phase);
+          ctx.fillStyle = twinkle > 0.9 ? "#ffffff" : "#fde047";
+          ctx.globalAlpha = Math.min(1, age * 4) * twinkle;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
     }
     </script>
 
