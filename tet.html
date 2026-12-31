@@ -1402,6 +1402,49 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
         ctx.restore();
       }
 
+      // Đầu linh vật (tai, mặt, nón PKS): dùng chung cho Gấu dưới đất và linh vật bay
+      function drawPksHead(armPose, isBackView, withCap) {
+        const line = "rgba(112,104,176,.5)";
+        const el = (a, b, rx, ry = rx, r = 0) => { ctx.beginPath(); ctx.ellipse(a, b, rx, ry, r, 0, TAU); };
+        const rad = (a, b, r, ...cs) => { const g = ctx.createRadialGradient(a, b, r * 0.06, a, b, r); cs.forEach((c, i) => g.addColorStop(i / (cs.length - 1), c)); return g; };
+        const side = (x0, x1, ...cs) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); cs.forEach((c, i) => g.addColorStop(i / (cs.length - 1), c)); return g; };
+        const white = () => rad(-9, -88, 56, "#ffffff", "#fbfaff", "#cfcaee");
+        for (const d of [-1, 1]) { // tai nhọn lòng hồng
+          ctx.save(); ctx.scale(d, 1);
+          ctx.beginPath(); ctx.moveTo(18, -106); ctx.quadraticCurveTo(28, -117, 34, -121); ctx.quadraticCurveTo(38.5, -122, 38.6, -116); ctx.quadraticCurveTo(38.8, -104, 33.6, -90); ctx.closePath(); ctx.fillStyle = side(18, 39, "#ffffff", "#f6f4ff", "#cfcaea"); ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 0.7; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(25, -106); ctx.quadraticCurveTo(31, -114, 35, -117); ctx.quadraticCurveTo(36, -104, 31.6, -94); ctx.closePath(); ctx.fillStyle = vgrad(ctx, -117, -94, "#ffc9d6", "#f3a3b8"); ctx.fill(); ctx.restore();
+        }
+        ctx.beginPath(); ctx.moveTo(-33, -98); ctx.bezierCurveTo(-36, -84, -36, -71, -33, -64); ctx.quadraticCurveTo(-29, -54, -17, -53.4); ctx.lineTo(17, -53.4); ctx.quadraticCurveTo(29, -54, 33, -64); ctx.bezierCurveTo(36, -71, 36, -84, 33, -98); ctx.closePath();
+        ctx.fillStyle = white(); ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 0.8; ctx.stroke();
+
+        if (!isBackView) {
+          const k = blink(0);
+          for (const d of [-1, 1]) {
+            if (k < 1) { ctx.strokeStyle = "#17151f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(d * 13 - 3.8, -75.6); ctx.quadraticCurveTo(d * 13, -73.4, d * 13 + 3.8, -75.6); ctx.stroke(); }
+            else { el(d * 13, -76, 4, 4.3); ctx.fillStyle = rad(d * 13 - 0.6, -77.4, 6.4, "#4a4756", "#1b1923", "#09080d"); ctx.fill(); ctx.fillStyle = "#fff"; el(d * 13 + 1.4, -78, 1.35); ctx.fill(); el(d * 13 - 1.8, -75.4, 0.6); ctx.fill(); }
+            el(d * 21.5, -67.6, 5.4, 3.2); ctx.fillStyle = "rgba(255,150,180,.2)"; ctx.fill();
+            ctx.strokeStyle = "#f3a6bd"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(d * 24, -71); ctx.lineTo(d * 28.8, -73.2); ctx.moveTo(d * 24, -67.4); ctx.lineTo(d * 28.8, -66); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.moveTo(-3.6, -78); ctx.quadraticCurveTo(0, -78.8, 3.6, -78); ctx.quadraticCurveTo(6, -77, 4.2, -75); ctx.lineTo(1.6, -72.6); ctx.quadraticCurveTo(0, -71.4, -1.6, -72.6); ctx.lineTo(-4.2, -75); ctx.quadraticCurveTo(-6, -77, -3.6, -78); ctx.fillStyle = vgrad(ctx, -78, -71, "#45424f", "#0d0c12"); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,.3)"; el(-1, -77, 2.2, 0.6); ctx.fill();
+          if (armPose === "wave" || armPose === "highfive") { ctx.beginPath(); ctx.moveTo(-4.4, -69); ctx.quadraticCurveTo(0, -68, 4.4, -69); ctx.quadraticCurveTo(3.8, -62.6, 0, -62.6); ctx.quadraticCurveTo(-3.8, -62.6, -4.4, -69); ctx.fillStyle = "#7d1a2c"; ctx.fill(); el(0, -64.2, 2.2, 1.2); ctx.fillStyle = "#ff8fa0"; ctx.fill(); }
+          ctx.strokeStyle = "#17151f"; ctx.lineWidth = 1.9; ctx.beginPath(); ctx.moveTo(0, -72.6); ctx.lineTo(0, -69.6); ctx.moveTo(-7.4, -70.4); ctx.quadraticCurveTo(-6.6, -66.6, -3.4, -66.8); ctx.quadraticCurveTo(-0.8, -67, 0, -69.6); ctx.quadraticCurveTo(0.8, -67, 3.4, -66.8); ctx.quadraticCurveTo(6.6, -66.6, 7.4, -70.4); ctx.stroke();
+        }
+
+        if (withCap) {
+          const cap = () => { ctx.beginPath(); ctx.moveTo(-34, -93); ctx.bezierCurveTo(-34, -118, -19, -128.5, 0, -128.5); ctx.bezierCurveTo(19, -128.5, 34, -118, 34, -93); ctx.quadraticCurveTo(0, -101, -34, -93); ctx.closePath(); };
+          el(0, -128.6, 3, 1.5); ctx.fillStyle = "#232c8f"; ctx.fill();
+          cap(); ctx.fillStyle = rad(-10, -118, 50, "#5a66de", "#2f3bb0", "#1b2272"); ctx.fill();
+          ctx.save(); cap(); ctx.clip(); ctx.strokeStyle = "rgba(14,18,80,.55)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(0, -129); ctx.lineTo(0, -121); ctx.moveTo(-6, -129); ctx.quadraticCurveTo(-27, -118, -28, -93); ctx.moveTo(6, -129); ctx.quadraticCurveTo(27, -118, 28, -93); ctx.stroke(); ctx.restore();
+          if (!isBackView) {
+            ctx.beginPath(); ctx.moveTo(-34.5, -92); ctx.bezierCurveTo(-26, -106, 26, -106, 34.5, -92); ctx.bezierCurveTo(35, -88.4, 31, -89, 28, -90); ctx.bezierCurveTo(14, -95, -14, -95, -28, -90); ctx.bezierCurveTo(-31, -89, -35, -88.4, -34.5, -92); ctx.closePath(); ctx.fillStyle = vgrad(ctx, -104, -89, "#4a56d0", "#2a35a4", "#161c62"); ctx.fill();
+            ctx.strokeStyle = "rgba(170,182,255,.55)"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-31.5, -93.4); ctx.bezierCurveTo(-22, -104.6, 22, -104.6, 31.5, -93.4); ctx.stroke();
+            ctx.fillStyle = "rgba(60,54,120,.16)"; ctx.beginPath(); ctx.moveTo(-30, -89.4); ctx.bezierCurveTo(-14, -95, 14, -95, 30, -89.4); ctx.bezierCurveTo(14, -91, -14, -91, -30, -89.4); ctx.fill();
+            drawPksLogo(0, -111.5, 20);
+          }
+        }
+      }
+
       // --- GẤU PKS: theo linh vật 3D (tai nhọn, nón & khăn xanh PKS), đồ Noel và đồ Tết ---
       function drawPksBear(x, y, scale, bobY, outfit, armPose, showLantern, isBackView = false) {
         const t = time, tet = outfit === "tet", walk = armPose === "walk", step = walk ? Math.sin(t * 9) : 0, breathe = Math.sin(t * 2.6) * 0.5;
@@ -1488,40 +1531,9 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
 
         // ================= ĐẦU =================
         ctx.translate(0, breathe); ctx.translate(0, -58); ctx.rotate(armPose === "wave" ? Math.sin(t * 4.5) * 0.035 : walk ? step * 0.02 : 0); ctx.translate(0, 58);
-        for (const d of [-1, 1]) { // tai nhọn lòng hồng
-          ctx.save(); ctx.scale(d, 1);
-          ctx.beginPath(); ctx.moveTo(18, -106); ctx.quadraticCurveTo(28, -117, 34, -121); ctx.quadraticCurveTo(38.5, -122, 38.6, -116); ctx.quadraticCurveTo(38.8, -104, 33.6, -90); ctx.closePath(); ctx.fillStyle = side(18, 39, "#ffffff", "#f6f4ff", "#cfcaea"); ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 0.7; ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(25, -106); ctx.quadraticCurveTo(31, -114, 35, -117); ctx.quadraticCurveTo(36, -104, 31.6, -94); ctx.closePath(); ctx.fillStyle = vgrad(ctx, -117, -94, "#ffc9d6", "#f3a3b8"); ctx.fill(); ctx.restore();
-        }
-        ctx.beginPath(); ctx.moveTo(-33, -98); ctx.bezierCurveTo(-36, -84, -36, -71, -33, -64); ctx.quadraticCurveTo(-29, -54, -17, -53.4); ctx.lineTo(17, -53.4); ctx.quadraticCurveTo(29, -54, 33, -64); ctx.bezierCurveTo(36, -71, 36, -84, 33, -98); ctx.closePath();
-        ctx.fillStyle = white(); ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 0.8; ctx.stroke();
-
-        if (!isBackView) {
-          const k = blink(0);
-          for (const d of [-1, 1]) {
-            if (k < 1) { ctx.strokeStyle = "#17151f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(d * 13 - 3.8, -75.6); ctx.quadraticCurveTo(d * 13, -73.4, d * 13 + 3.8, -75.6); ctx.stroke(); }
-            else { el(d * 13, -76, 4, 4.3); ctx.fillStyle = rad(d * 13 - 0.6, -77.4, 6.4, "#4a4756", "#1b1923", "#09080d"); ctx.fill(); ctx.fillStyle = "#fff"; el(d * 13 + 1.4, -78, 1.35); ctx.fill(); el(d * 13 - 1.8, -75.4, 0.6); ctx.fill(); }
-            el(d * 21.5, -67.6, 5.4, 3.2); ctx.fillStyle = "rgba(255,150,180,.2)"; ctx.fill();
-            ctx.strokeStyle = "#f3a6bd"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(d * 24, -71); ctx.lineTo(d * 28.8, -73.2); ctx.moveTo(d * 24, -67.4); ctx.lineTo(d * 28.8, -66); ctx.stroke();
-          }
-          ctx.beginPath(); ctx.moveTo(-3.6, -78); ctx.quadraticCurveTo(0, -78.8, 3.6, -78); ctx.quadraticCurveTo(6, -77, 4.2, -75); ctx.lineTo(1.6, -72.6); ctx.quadraticCurveTo(0, -71.4, -1.6, -72.6); ctx.lineTo(-4.2, -75); ctx.quadraticCurveTo(-6, -77, -3.6, -78); ctx.fillStyle = vgrad(ctx, -78, -71, "#45424f", "#0d0c12"); ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,.3)"; el(-1, -77, 2.2, 0.6); ctx.fill();
-          if (armPose === "wave" || armPose === "highfive") { ctx.beginPath(); ctx.moveTo(-4.4, -69); ctx.quadraticCurveTo(0, -68, 4.4, -69); ctx.quadraticCurveTo(3.8, -62.6, 0, -62.6); ctx.quadraticCurveTo(-3.8, -62.6, -4.4, -69); ctx.fillStyle = "#7d1a2c"; ctx.fill(); el(0, -64.2, 2.2, 1.2); ctx.fillStyle = "#ff8fa0"; ctx.fill(); }
-          ctx.strokeStyle = "#17151f"; ctx.lineWidth = 1.9; ctx.beginPath(); ctx.moveTo(0, -72.6); ctx.lineTo(0, -69.6); ctx.moveTo(-7.4, -70.4); ctx.quadraticCurveTo(-6.6, -66.6, -3.4, -66.8); ctx.quadraticCurveTo(-0.8, -67, 0, -69.6); ctx.quadraticCurveTo(0.8, -67, 3.4, -66.8); ctx.quadraticCurveTo(6.6, -66.6, 7.4, -70.4); ctx.stroke();
-        }
+        drawPksHead(armPose, isBackView, !tet);
 
         if (!tet) {
-          // ---- nón lưỡi trai PKS ----
-          const cap = () => { ctx.beginPath(); ctx.moveTo(-34, -93); ctx.bezierCurveTo(-34, -118, -19, -128.5, 0, -128.5); ctx.bezierCurveTo(19, -128.5, 34, -118, 34, -93); ctx.quadraticCurveTo(0, -101, -34, -93); ctx.closePath(); };
-          el(0, -128.6, 3, 1.5); ctx.fillStyle = "#232c8f"; ctx.fill();
-          cap(); ctx.fillStyle = rad(-10, -118, 50, "#5a66de", "#2f3bb0", "#1b2272"); ctx.fill();
-          ctx.save(); cap(); ctx.clip(); ctx.strokeStyle = "rgba(14,18,80,.55)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(0, -129); ctx.lineTo(0, -121); ctx.moveTo(-6, -129); ctx.quadraticCurveTo(-27, -118, -28, -93); ctx.moveTo(6, -129); ctx.quadraticCurveTo(27, -118, 28, -93); ctx.stroke(); ctx.restore();
-          if (!isBackView) {
-            ctx.beginPath(); ctx.moveTo(-34.5, -92); ctx.bezierCurveTo(-26, -106, 26, -106, 34.5, -92); ctx.bezierCurveTo(35, -88.4, 31, -89, 28, -90); ctx.bezierCurveTo(14, -95, -14, -95, -28, -90); ctx.bezierCurveTo(-31, -89, -35, -88.4, -34.5, -92); ctx.closePath(); ctx.fillStyle = vgrad(ctx, -104, -89, "#4a56d0", "#2a35a4", "#161c62"); ctx.fill();
-            ctx.strokeStyle = "rgba(170,182,255,.55)"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-31.5, -93.4); ctx.bezierCurveTo(-22, -104.6, 22, -104.6, 31.5, -93.4); ctx.stroke();
-            ctx.fillStyle = "rgba(60,54,120,.16)"; ctx.beginPath(); ctx.moveTo(-30, -89.4); ctx.bezierCurveTo(-14, -95, 14, -95, 30, -89.4); ctx.bezierCurveTo(14, -91, -14, -91, -30, -89.4); ctx.fill();
-            drawPksLogo(0, -111.5, 20);
-          }
           // tuyết đọng & nhành ô rô
           ctx.fillStyle = "#fff"; for (const [a, b, r] of [[-12, -126.6, 3], [-7, -128.4, 3.6], [-1, -129.2, 3.8], [5, -128.8, 3.2], [10, -127, 2.4]]) { el(a, b, r, r * 0.72); ctx.fill(); }
           ctx.save(); ctx.translate(24, -104); ctx.rotate(0.5);
@@ -1552,7 +1564,7 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
           for (const [a, c] of [[-24, "#2fae8c"], [-12, "#d81f2a"], [12, "#d81f2a"], [24, "#2fae8c"]]) { const b = -97.4 + (a * a) / 190; el(a, b, 2.4); ctx.fillStyle = c; ctx.fill(); ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,.8)"; el(a - 0.7, b - 0.8, 0.7); ctx.fill(); }
           el(0, -98.4, 4.6); ctx.fillStyle = rad(-1.4, -100, 6.4, "#e8fff6", "#38c39f", "#0b6a57"); ctx.fill(); ctx.stroke();
           el(0, -133, 3.6); ctx.fillStyle = rad(-1, -134.2, 5, ...GOLD); ctx.fill(); ctx.stroke();
-          if (!isBackView) drawPksLogo(0, -113.4, 18.5);
+          if (!isBackView) drawPksLogo(0, -109.4, 15);
         }
         ctx.restore();
       }
@@ -1993,6 +2005,156 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
         card.streaks = card.streaks.filter((s) => s.t < 1);
       }
 
+
+      // =========================================================================
+      // LINH VẬT PKS BAY NHƯ SUPERMAN, VIẾT "HAPPY NEW YEAR" LÊN TRỜI
+      // =========================================================================
+      const FLY_AT = 10.3; // giây kể từ lúc đóng thiệp: chữ PKS gom đủ ở giây 5,3 rồi chờ thêm 5 giây
+      const FLY_IN = 1.9, FLY_WRITE = 7.6, FLY_OUT = 2.8, FUSE = 0.42; // FUSE: thời gian quả pháo nhỏ rơi trước khi nổ
+      const sky = { on: false, x: 0, y: 0, fx: 0, fy: 0, k: 1, px: 0, py: 0, tilt: 0, dir: 1, done: false, key: "", dots: [], drops: [] };
+
+      // ---- hạt lấp lánh: nổ bung ra rồi tự gom thành chữ ----
+      const speckSpr = Object.fromEntries(Object.entries({ white: ["#ffffff", "#ffffff", "190,205,255"], blue: ["#c9d8ff", "#7d9dff", "50,85,255"], gold: ["#fffdf0", "#ffe08a", "255,160,50"], amber: ["#fff0c8", "#ffb84a", "255,110,30"], rose: ["#fff4f8", "#ffc2d6", "255,100,150"] }).map(([k, [a, b, h]]) => [k, bake(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, a); g.addColorStop(0.3, b); g.addColorStop(0.5, `rgba(${h},.55)`); g.addColorStop(1, `rgba(${h},0)`); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }, 1)]));
+      const speck = (x, y, r, s, spread) => { const a = Math.random() * TAU, q = Math.sqrt(Math.random()) * spread; return { x, y, r, s, ex: Math.cos(a) * q, ey: Math.sin(a) * q, p: Math.random() * TAU, d: Math.random() * 0.35, n: (Math.random() * 4) | 0 }; };
+      // khi đã thành chữ: 4 lớp hạt vẽ sẵn nhấp nháy lệch pha, nhẹ máy mà vẫn lung linh
+      function makeGlitter(w, h, pts, base) {
+        const P = 14, W2 = w + P * 2, H2 = h + P * 2;
+        return { pts, w: W2, h: H2, base: bake(W2, H2, (c) => { c.translate(P, P); base(c); }), layers: [0, 1, 2, 3].map((n) => bake(W2, H2, (c) => { c.globalCompositeOperation = "lighter"; for (const p of pts) if (p.n === n) c.drawImage(speckSpr[p.s].cv, W2 / 2 + p.x - p.r, H2 / 2 + p.y - p.r, p.r * 2, p.r * 2); })) };
+      }
+      function drawGlitter(G, cx, cy, u, tint) {
+        if (u <= 0) return;
+        const seen = easeIO((u - 1.3) / 0.45), a = easeOut(u / 0.45), X = cx - G.w / 2, Y = cy - G.h / 2;
+        ctx.save();
+        if (seen > 0) { ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = seen; put(G.base, X, Y); ctx.globalCompositeOperation = "lighter"; G.layers.forEach((l, n) => { ctx.globalAlpha = seen * (0.66 + 0.34 * Math.sin(time * (2.7 + n * 0.55) + n * 1.7 + cx * 0.02)); put(l, X, Y); }); }
+        ctx.globalCompositeOperation = "lighter";
+        if (seen < 1) {
+          const step = quality < 1 ? 2 : 1;
+          for (let i = 0; i < G.pts.length; i += step) {
+            const p = G.pts[i], b = easeIO((u - 0.35 - p.d) / 0.85), tw = 0.6 + 0.4 * Math.sin(time * 13 + p.p), r = p.r * (1.5 - 0.5 * b), sw = Math.sin(b * Math.PI) * 9;
+            ctx.globalAlpha = (1 - seen) * tw * clamp(u * 8); ctx.drawImage(speckSpr[p.s].cv, cx + lerp(p.ex * a, p.x, b) + Math.cos(p.p) * sw - r, cy + lerp(p.ey * a + u * u * 16, p.y, b) + Math.sin(p.p) * sw - r, r * 2, r * 2);
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (seen === 1) {
+          // vài hạt loé to thành tia, thỉnh thoảng một đốm tàn rơi xuống
+          for (let i = 0; i < 3; i++) {
+            const v = time * 0.9 + i / 3 + cx * 0.013, u2 = v % 1, p = G.pts[(Math.floor(v) * 71 + i * 113) % G.pts.length], k = Math.sin(u2 * Math.PI), R = Math.min(11, G.h * 0.085) * k, x = cx + p.x, y = cy + p.y;
+            glow(x, y, R * 1.3, tint, k); ctx.strokeStyle = `rgba(255,255,255,${0.9 * k})`; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(x - R, y); ctx.lineTo(x + R, y); ctx.moveTo(x, y - R); ctx.lineTo(x, y + R); ctx.stroke();
+          }
+          if (Math.random() < 0.035 * quality) { const p = pick(G.pts); spark(cx + p.x, cy + p.y, (Math.random() - 0.5) * 12, 8, 0.8 + Math.random() * 0.8, tint, { w: 1.3, g: 34 }); }
+        }
+        ctx.restore();
+      }
+
+      // chữ một nét, chiều cao = 1; mỗi chữ: [bề rộng, các nét]
+      const skyText = (() => {
+        const G = { H: [0.62, "M0 0V1", "M0 .5H.62", "M.62 0V1"], A: [0.74, "M0 1L.37 0L.74 1", "M.14 .66H.6"], P: [0.58, "M0 1V0H.29A.29 .29 0 0 1 .29 .58H0"], Y: [0.68, "M0 0L.34 .52L.68 0", "M.34 .52V1"], N: [0.64, "M0 1V0L.64 1V0"], E: [0.5, "M.5 0H0V1H.5", "M0 .5H.43"], W: [0.98, "M0 0L.25 1L.49 .2L.73 1L.98 0"], R: [0.6, "M0 1V0H.29A.29 .29 0 0 1 .29 .58H0", "M.27 .58L.6 1"] };
+        const letters = []; let x = 0;
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        for (const ch of "HAPPY NEW YEAR") {
+          if (ch === " ") { x += 0.42; continue; }
+          const [w, ...strokes] = G[ch], line = [];
+          for (const d of strokes) { el.setAttribute("d", d); const len = el.getTotalLength(), n = Math.ceil(len / 0.056); for (let i = 0; i <= n; i++) { const q = el.getPointAtLength((len * i) / n); line.push([q.x - w / 2, q.y - 0.5]); } }
+          letters.push({ path: strokes.join(""), w, line, cx: x + w / 2 }); x += w + 0.29;
+        }
+        return { letters, w: x - 0.29 };
+      })();
+      const skyLayout = () => { const small = W < 700, cap = Math.min(60, H * (small ? 0.05 : 0.06), (small ? W - 46 : W * 0.62) / skyText.w); return { cap, x: W / 2 - (skyText.w * cap) / 2, y: small ? Math.max(H * 0.125 - cap / 2, 64) : H * 0.085 - cap / 2 }; };
+      function skyGlitter(L, cap) {
+        const pts = [], w = L.w * cap, j = () => (Math.random() - 0.5) * 0.1;
+        for (const [a, b] of L.line) for (let i = 0; i < 2; i++) pts.push(speck((a + j()) * cap, (b + j()) * cap, cap * (Math.random() < 0.14 ? 0.1 : 0.062), pick(["gold", "gold", "gold", "amber", "rose"]), cap * 1.9));
+        return makeGlitter(w, cap, pts, (c) => { c.scale(cap, cap); c.lineCap = c.lineJoin = "round"; const p = new Path2D(L.path); for (const [q, s] of [[0.22, "rgba(92,28,18,.42)"], [0.1, "rgba(255,180,80,.32)"]]) { c.lineWidth = q; c.strokeStyle = s; c.stroke(p); } });
+      }
+      const dropAt = (L) => FLY_IN + (L.cx / skyText.w) * FLY_WRITE; // lúc linh vật thả quả pháo của chữ này
+
+      // Linh vật cơ bắp tư thế bay, gốc ở giữa ngực, hướng sang phải
+      function drawPksHero(x, y, s, tilt, dir) {
+        const t = time, el = (a, b, rx, ry = rx, r = 0) => { ctx.beginPath(); ctx.ellipse(a, b, rx, ry, r, 0, TAU); };
+        const rad = (a, b, r, ...cs) => { const g = ctx.createRadialGradient(a, b, r * 0.06, a, b, r); cs.forEach((c, i) => g.addColorStop(i / (cs.length - 1), c)); return g; };
+        const edge = "#aaa3d6", skin = (a, b, r) => rad(a, b, r, "#ffffff", "#f8f6ff", "#c9c3ea"), crease = "rgba(112,104,176,.42)";
+        const ball = (a, b, rx, ry, r = 0) => { el(a, b, rx, ry, r); ctx.fillStyle = skin(a - rx * 0.25, b - ry * 0.4, Math.max(rx, ry) * 1.5); ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 0.7; ctx.stroke(); };
+        const muscle = (a, b, rx, ry, r = 0) => { el(a, b, rx, ry, r); ctx.fillStyle = skin(a - rx * 0.2, b - ry * 0.45, Math.max(rx, ry) * 1.5); ctx.fill(); };
+        ctx.save(); ctx.translate(x, y); ctx.scale(s * dir, s); ctx.rotate(tilt); ctx.lineCap = ctx.lineJoin = "round";
+
+        // khăn PKS bay phía sau như áo choàng
+        const wave = (u) => -13 - u * 13 + Math.sin(t * 9 - u * 5.2) * 6.5 * u, L = 86, top = [], bot = [];
+        for (let i = 0; i <= 14; i++) { const u = i / 14, hw = 7 + u * 5; top.push([6 - u * L, wave(u) - hw]); bot.unshift([6 - u * L + 2, wave(u) + hw]); }
+        ctx.beginPath(); [...top, ...bot].forEach((p) => ctx.lineTo(...p)); ctx.closePath();
+        const sg = ctx.createLinearGradient(6, 0, 6 - L, 0); ["#222b88", "#3f4bc8", "#2b36a6", "#4a57d6", "#2c37a8"].forEach((c, i) => sg.addColorStop(i / 4, c)); ctx.fillStyle = sg; ctx.fill(); ctx.strokeStyle = "rgba(170,182,255,.55)"; ctx.lineWidth = 0.8; ctx.stroke();
+        ctx.save(); ctx.translate(6 - L * 0.74, wave(0.74)); ctx.rotate(0.14 + Math.cos(t * 9 - 3.85) * 0.22); ctx.scale(dir, 1); drawPksLogo(-9, 0, 13); ctx.fillStyle = "#fff"; ctx.font = "800 9px 'Be Vietnam Pro', sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("PKS", -1, 0.4); ctx.restore();
+
+        // tay sau chống hông
+        ball(-6, 25, 8.5, 7, 0.7);
+        // đuôi, hai chân duỗi sau
+        ball(-40, -9, 6.5, 4.6, 0.5);
+        const kick = Math.sin(t * 6) * 1.4;
+        ball(-51, -4 + kick, 17, 8.4, 0.05); ball(-65, -4 + kick * 1.4, 7.6, 9, 0.1);
+        ball(-46, 9 - kick, 16, 8.8, -0.12); ball(-59, 11.4 - kick * 1.4, 7.8, 9.2, -0.1);
+        // thân chữ V
+        ctx.beginPath(); ctx.moveTo(-38, -9); ctx.bezierCurveTo(-26, -13, -16, -23, 4, -22); ctx.bezierCurveTo(18, -20, 22, -8, 22, 1); ctx.bezierCurveTo(21, 14, 12, 23, -1, 22); ctx.bezierCurveTo(-15, 21, -27, 15, -38, 15); ctx.bezierCurveTo(-43, 8, -43, -3, -38, -9); ctx.closePath();
+        ctx.fillStyle = rad(-6, -8, 46, "#ffffff", "#f7f5ff", "#c4bee8"); ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 0.7; ctx.stroke();
+        muscle(5, -7, 11, 9.4, 0.1); muscle(4, 11, 10.6, 9, -0.1);
+        for (const [a, w, h] of [[-13, 4.6, 5], [-22, 4.4, 4.5], [-30.5, 3.8, 4]]) { muscle(a, -1.6, w, h); muscle(a, 8.4, w, h); }
+        ctx.strokeStyle = crease; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(14, 2.4); ctx.quadraticCurveTo(-12, 4.4, -35, 3.4); ctx.moveTo(-5.4, -14); ctx.quadraticCurveTo(-8.4, -4, -5.6, 2.8); ctx.moveTo(-5.6, 4); ctx.quadraticCurveTo(-8.8, 10, -5.4, 18); for (const a of [-17.6, -26.4]) { ctx.moveTo(a, -6); ctx.quadraticCurveTo(a - 1.2, 3, a, 12); } ctx.stroke();
+        // cẳng tay sau & nắm đấm đặt ở eo
+        ball(-15, 29, 8, 5.4, 0.55); ball(-22, 22, 6.4, 6);
+
+        // khăn quấn cổ
+        el(15, -13, 25, 8.4, 0.06); ctx.fillStyle = vgrad(ctx, -21, -4, "#4b57d2", "#2c37a8", "#1a2170"); ctx.fill(); el(15, -8.4, 23, 7, 0.06); ctx.fillStyle = vgrad(ctx, -15, -1, "#434fca", "#2833a0", "#171d66"); ctx.fill();
+        // đầu: giữ gần thẳng đứng dù thân nghiêng
+        ctx.save(); ctx.translate(16, -13); ctx.rotate(-tilt * 0.7 + 0.05); ctx.scale(0.86, 0.86); ctx.translate(0, 55); drawPksHead("wave", false, true); ctx.restore();
+        // tay trước vươn thẳng, nắm đấm dẫn đường
+        ball(27, 6, 11.4, 10, -0.1); ball(43, 3, 13, 8.2, -0.16); muscle(38, 0, 8, 5.6, -0.2); ball(58, 0, 9.6, 6.6, -0.12); ball(70, -1.4, 9, 9.2);
+        ctx.strokeStyle = crease; ctx.lineWidth = 1; ctx.beginPath(); for (const a of [-4.6, -1.2, 2.2]) { ctx.moveTo(71, a); ctx.quadraticCurveTo(75, a - 0.8, 78, a); } ctx.stroke();
+        ctx.restore();
+      }
+
+      const bez = (p, u) => { const v = 1 - u, f = (i) => v * v * v * p[0][i] + 3 * v * v * u * p[1][i] + 3 * v * u * u * p[2][i] + u * u * u * p[3][i]; return [f(0), f(1)]; };
+      // chữ trên trời: cùng lớp với PKS và 2027
+      function drawSkyText() {
+        const t = finale.active ? finale.t - FLY_AT : -1;
+        if (t < 0) return;
+        const { cap, x, y } = skyLayout(), key = [cap, dpr].join();
+        if (sky.key !== key) { sky.key = key; sky.dots = skyText.letters.map((L) => skyGlitter(L, cap)); }
+        skyText.letters.forEach((L, i) => { const u = t - dropAt(L) - FUSE, cx = x + L.cx * cap; if (u > 0) { glow(cx, y + cap / 2, cap * 1.5, "255,160,70", 0.16 * clamp(u)); drawGlitter(sky.dots[i], cx, y + cap / 2, u, "255,222,140"); } });
+      }
+      // quả pháo nhỏ rơi từ tay linh vật rồi nổ bung kim tuyến
+      function drawBombs(t) {
+        const { cap, x, y } = skyLayout();
+        skyText.letters.forEach((L, i) => {
+          const u = (t - dropAt(L)) / FUSE, tx = x + L.cx * cap, ty = y + cap / 2;
+          if (u < 0) return;
+          const b = (sky.drops[i] ||= { x: sky.fx, y: sky.fy, boom: false });
+          if (u < 1) { const q = (v) => [lerp(b.x, tx, v), lerp(b.y, ty, v) - Math.sin(v * Math.PI) * cap * 0.5]; for (let k = 6; k >= 0; k--) { const v = u - k * 0.05; if (v > 0) glow(...q(v), cap * (0.34 - k * 0.035), k ? "255,170,80" : "255,250,225", 1 - k * 0.12); } return; }
+          if (b.boom) return;
+          b.boom = true; if (u > 3) return; // vừa quay lại tab: bỏ qua, chữ đã có sẵn
+          lights.push({ x: tx, y: ty, c: "255,205,120", life: 0.7 });
+          const cols = pick([["255,214,120", "255,120,90"], ["255,190,220", "255,110,170"], ["170,225,255", "255,230,160"], ["255,240,190", "190,160,255"]]), n = Math.round(26 * quality);
+          for (let k = 0; k < n; k++) { const a = (TAU * k) / n, v = cap * (k % 2 ? 4.2 : 2.6); spark(tx, ty, Math.cos(a) * v, Math.sin(a) * v, 0.5 + Math.random() * 0.35, cols[k % 2], { w: 1.5, drag: 3.2, g: 40 }); }
+        });
+      }
+      function drawFlight(dt) {
+        const t = finale.active ? finale.t - FLY_AT : -1;
+        if (t < 0 || t > FLY_IN + FLY_WRITE + FLY_OUT + 0.6) { sky.on = false; return; }
+        const { cap, x, y } = skyLayout(), sB = Math.max(W < 700 ? 0.6 : Math.min(0.72, H / 760), cap / 56), gap = 98 * sB, my = y + cap / 2 + 18 * sB, x0 = x + gap, x1 = Math.min(x + skyText.w * cap + gap, W - 46 * sB);
+        let to, k = 1, pen = false;
+        if (t < FLY_IN) { const u = easeOut(t / FLY_IN); to = bez([[-190, H * 0.62], [W * 0.25, H * 0.6], [x0 - W * 0.22, my + H * 0.02], [x0, my]], u); k = lerp(2.1, 1, u); }
+        else if (t < FLY_IN + FLY_WRITE) { const v = (t - FLY_IN) / FLY_WRITE; pen = true; to = [Math.min(x + v * skyText.w * cap + gap, x1), my + Math.sin(v * 15) * cap * 0.22]; }
+        else { const v = (t - FLY_IN - FLY_WRITE) / FLY_OUT, u = v * v * (1.6 - 0.6 * v); to = bez([[x1, my], [W * 1.22, H * 0.12], [W * 0.95, H * 0.62], [-260, H * 0.34]], u); k = lerp(1, 2.2, easeIO(u * 1.4)); if (!sky.done && t > FLY_IN + FLY_WRITE + 1.5) { sky.done = true; shock(W / 2, y + cap / 2, W * 0.4); spawnSparkles(W / 2, y + cap / 2, 70, 420); for (const f of [0.14, 0.3, 0.7, 0.86]) launchFirework(W * f, H * (0.14 + Math.random() * 0.14)); } }
+        if (!sky.on) Object.assign(sky, { on: true, x: to[0], y: to[1], px: to[0], py: to[1], tilt: -0.2, dir: 1, done: false, drops: [] });
+        const f = 1 - Math.exp(-dt * (pen ? 6 : 11)); sky.x = lerp(sky.x, to[0], f); sky.y = lerp(sky.y, to[1], f);
+        const vx = (sky.x - sky.px) / (dt || 0.016), vy = (sky.y - sky.py) / (dt || 0.016); sky.px = sky.x; sky.py = sky.y;
+        if (!pen && Math.abs(vx) > 60) sky.dir = vx < 0 ? -1 : 1; else if (pen) sky.dir = 1;
+        const want = pen ? -0.14 + clamp((vy + 120) / 240) * 0.24 - 0.12 : clamp(Math.atan2(vy, Math.abs(vx) + 60) / 1.4 + 0.5) * 1.4 - 0.7; sky.tilt = lerp(sky.tilt, want, 1 - Math.exp(-dt * 7));
+        const S0 = sB * k, bob = Math.sin(time * 3.4) * 2.5 * sB, bx = sky.x, by = sky.y + bob, ca = Math.cos(sky.tilt), sa = Math.sin(sky.tilt), fx = bx - 70 * ca * S0 * sky.dir, fy = by - 70 * sa * S0 + 3 * S0;
+        glow(bx, by - 10 * S0, 110 * S0, "150,170,255", 0.3);
+        sky.fx = fx; sky.fy = fy;
+        const c = pen ? ["255,214,120", "255,190,215", "190,215,255"] : ["255,214,120", "255,170,80", "190,205,255"], n = pen ? 1 : quality < 1 ? 2 : 4;
+        for (let i = 0; i < n; i++) spark(fx + (Math.random() - 0.5) * 18 * S0, fy + (Math.random() - 0.5) * 18 * S0, -vx * 0.12 + (Math.random() - 0.5) * 50, -vy * 0.12 + (Math.random() - 0.5) * 50, 0.5 + Math.random() * 0.8, pick(c));
+        glow(fx, fy, (pen ? 26 : 46) * S0, "255,190,100", 0.8);
+        drawBombs(t);
+        drawPksHero(bx, by, S0, sky.tilt, sky.dir);
+      }
       // Người xem mặc áo dài, khăn đóng
       function drawPerson(p, t) {
         const child = p.child, wv = Math.sin(t * 5 + p.ph), long = child ? 25 : 35;
@@ -2188,7 +2350,7 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
         put(bg.snow, 0, GY);
         // 2026 & đồng hồ
         const cy = H * 0.15, mid = story.stage !== "walk_2026" || story.timer >= 10, sec = 50 + Math.floor(story.timer);
-        const clock = mid ? "24:00:00" : `23:59:${sec}`, beat = mid ? 1 : 1 - (story.timer % 1), cp = Math.min(46, W * 0.085);
+        const clock = mid ? "00:00:00" : `23:59:${sec}`, beat = mid ? 1 : 1 - (story.timer % 1), cp = Math.min(46, W * 0.085);
         ctx.save();
         ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.translate(W / 2, cy); const k = 1 + 0.07 * Math.pow(beat, 4); ctx.scale(k, k);
         glow(0, 0, cp * 4, mid ? "255,170,70" : "110,190,255", 0.35 + 0.35 * beat);
@@ -2338,8 +2500,9 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
         drawFireworks();
         const fin = easeIO(finale.t / 1.2);
         drawHero(Math.max(story.reveal, story.hero) * (1 - story.cardFade * 0.85), story.hero > 0 ? (small ? 1 : 1) * lerp(lerp(0.7, 1, easeOut(story.hero)), 0.62, fin) : lerp(0.86, 0.96, story.reveal), H * lerp(small ? 0.255 : 0.235, small ? 0.34 : 0.365, fin));
+        drawSkyText();
+        drawFinaleLetters(dt); // cùng lớp với số 2027: sau thành phố, đèn trời và giấy màu
         drawCity(t, camX);
-        drawFinaleLetters(dt);
         drawLanterns(dt, t);
         // mặt sân phản chiếu bầu trời
         const m = ctx.getTransform(), hy = Math.round(m.b * 0 + m.d * GY + m.f), ch = cvs.height;
@@ -2401,58 +2564,57 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
       // =========================================================================
       const finale = { active: false, t: 0, letters: [] };
       let autoClose = null;
-      function sampleLetter(ch, size) {
-        const o = bake(size * 1.3, size * 1.3, (c, w) => { c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${size}px 'Be Vietnam Pro', sans-serif`; c.fillText(ch, w / 2, w / 2); }, 1);
-        const d = o.cv.getContext("2d").getImageData(0, 0, o.cv.width, o.cv.height).data, step = Math.max(3, size / 30), pts = [];
-        for (let y = 0; y < o.cv.height; y += step) for (let x = 0; x < o.cv.width; x += step) if (d[((y | 0) * o.cv.width + (x | 0)) * 4 + 3] > 140) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * size * 1.7; pts.push({ x: x - o.w / 2, y: y - o.h / 2, ex: Math.cos(a) * r, ey: Math.sin(a) * r, p: Math.random() * TAU, d: Math.random() * 0.35 }); }
-        return pts;
+      // Bộ chữ PKS bo tròn theo logo trên khăn linh vật: vẽ bằng nét, toạ độ theo chiều cao chữ (tâm ở 0,0)
+      const LOGO_W = 0.21, logoGlyph = {
+        P: new Path2D("M-0.27 0.5V-0.5H0.02A0.29 0.29 0 0 1 0.02 0.1H-0.27"),
+        K: new Path2D("M-0.29 -0.5V0.5M0.29 -0.5L-0.25 0.06M-0.06 -0.1L0.31 0.5"),
+        S: new Path2D("M0.27 -0.35C0.2 -0.46 0.11 -0.5 0 -0.5C-0.17 -0.5 -0.27 -0.4 -0.27 -0.27C-0.27 -0.09 -0.12 -0.05 0.01 -0.02C0.16 0.02 0.29 0.08 0.29 0.24C0.29 0.41 0.16 0.5 0 0.5C-0.13 0.5 -0.24 0.45 -0.3 0.33"),
+      };
+      const inkLetter = (c, ch, w, h, dy, width, style) => { c.save(); c.translate(w / 2, w / 2 + dy * h); c.scale(h, h); c.lineCap = c.lineJoin = "round"; c.lineWidth = width; c.strokeStyle = style; c.stroke(logoGlyph[ch]); c.restore(); };
+      const logoSize = () => Math.min(130, W * 0.2, H * 0.135);
+      // chữ = đốm sáng pháo hoa để lại: ruột đốm trắng, rìa đốm xanh (màu nhận diện PKS)
+      function logoGlitter(ch, size) {
+        const w = size * 1.4, h = size * 0.68, pts = [], step = Math.max(2.3, size / 34);
+        const o = bake(w, w, (c) => { inkLetter(c, ch, w, h, 0, LOGO_W * 1.3, "#00f"); inkLetter(c, ch, w, h, 0, LOGO_W * 0.86, "#fff"); }, 1), N = o.cv.width, d = o.cv.getContext("2d").getImageData(0, 0, N, o.cv.height).data;
+        for (let y = 0, row = 0; y < o.cv.height; y += step * 0.87, row++) for (let x = (row % 2) * step * 0.5; x < N; x += step) {
+          const q = ((y | 0) * N + (x | 0)) * 4; if (d[q + 3] < 140) continue;
+          const white = d[q] > 140, big = Math.random() < 0.12;
+          pts.push(speck(x - w / 2 + (Math.random() - 0.5) * step * 0.8, y - w / 2 + (Math.random() - 0.5) * step * 0.8, size * (white ? (big ? 0.043 : 0.027) : 0.023), white ? "white" : "blue", size * 1.7));
+        }
+        return makeGlitter(w, w, pts, (c) => { c.shadowColor = "rgba(70,100,255,.9)"; c.shadowBlur = size * 0.14 * dpr; inkLetter(c, ch, w, h, 0, LOGO_W * 1.25, "rgba(38,52,190,.6)"); c.shadowColor = "transparent"; inkLetter(c, ch, w, h, 0, LOGO_W * 0.62, "rgba(226,232,255,.5)"); });
       }
-      const goldLetter = (ch, size) => bake(size * 1.4, size * 1.4, (c, w) => {
-        c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${size}px 'Be Vietnam Pro', sans-serif`; c.lineJoin = "round";
-        c.shadowColor = "rgba(255,130,20,.95)"; c.shadowBlur = size * 0.2 * dpr; c.strokeStyle = "#8a2f08"; c.lineWidth = size * 0.06; c.strokeText(ch, w / 2, w / 2); c.shadowColor = "transparent";
-        c.fillStyle = vgrad(c, w / 2 - size * 0.4, w / 2 + size * 0.4, "#fffce8", "#ffdf7a", "#f5a51f"); c.fillText(ch, w / 2, w / 2);
-        c.strokeStyle = "#fff8d8"; c.lineWidth = size * 0.014; c.strokeText(ch, w / 2, w / 2);
-      });
       function triggerPKSFinale() {
         if (finale.active) return;
         clearTimeout(typingTimer); clearTimeout(autoClose);
         const from = leaveCard();
         go("finale");
-        const size = Math.min(170, W * 0.25, H * 0.21), gap = Math.min(size * 1.12, W * 0.29);
-        Object.assign(finale, { active: true, t: 0, letters: [..."PKS"].map((ch, i) => ({ ch, size, face: goldLetter(ch, size), pts: sampleLetter(ch, size), x: (i - 1) * gap, ox: from[i].x, oy: from[i].y, delay: LAUNCH[i], boom: false, lit: false })) });
+        const size = logoSize();
+        Object.assign(finale, { active: true, t: 0, size, letters: [..."PKS"].map((ch, i) => ({ ch, size, i, dots: logoGlitter(ch, size), ox: from[i].x, oy: from[i].y, delay: LAUNCH[i], boom: false, lit: false })) });
       }
       function drawFinaleLetters(dt) {
         if (!finale.active) return;
-        const cy = H * (W < 700 ? 0.2 : 0.185);
+        const cy = H * (W < 700 ? 0.21 : 0.197);
         finale.t += dt;
+        const size = logoSize(); if (size !== finale.size) { finale.size = size; for (const L of finale.letters) { L.size = size; L.dots = logoGlitter(L.ch, size); } } // xoay màn hình
         ctx.save(); ctx.globalCompositeOperation = "lighter";
         for (const L of finale.letters) {
           const t = finale.t - L.delay, up = 0.85;
           if (t < 0) continue;
-          const tx = W / 2 + L.x;
+          const tx = W / 2 + (L.i - 1) * L.size * 0.72;
           if (t < up) {
             if (!L.lit) { L.lit = true; shock(L.ox, L.oy, 150 * CS); spawnSparkles(L.ox, L.oy, 34, 320); }
             const e = easeOut(t / up), x = lerp(L.ox, tx, e) + Math.sin(t * 13) * 7 * (1 - e), y = lerp(L.oy, cy, e);
             glow(x, y, 62, "255,200,100", 1); glow(x, y, 24, "255,250,220", 1);
             for (let k = 0; k < 3; k++) spark(x, y, (Math.random() - 0.5) * 70, 50 + Math.random() * 80, 0.5 + Math.random() * 0.4, pick(["255,190,90", "255,90,60", "255,235,170"])); continue;
           }
-          if (!L.boom) { L.boom = true; shock(tx, cy, L.size * 2.4); if (L.ch === "S") { confetti(W < 700 ? 60 : 150, true); for (let i = 0; i < 7; i += W < 700 ? 3 : 1) launchFirework(W * (0.08 + 0.14 * i), H * (0.12 + Math.random() * 0.2)); } explodeFirework(tx, cy, "willow", FXS() * 0.95); lights.push({ x: tx, y: cy, c: "255,210,120", life: 1.3 }); }
-          const u = t - up, a = easeOut(u / 0.5);
-          glow(tx, cy, L.size * 1.1, "255,150,50", 0.4 * clamp(u));
-          const seen = easeIO((u - 1.05) / 0.6), sw = size => L.size * size;
-          if (seen > 0) { ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = seen; put(L.face, tx - sw(0.7), cy - sw(0.7)); ctx.globalCompositeOperation = "lighter"; }
-          for (const p of L.pts) {
-            if (seen === 1 && p.d > 0.09) continue; // giữ lại một phần hạt lấp lánh trên mặt chữ
-            const b = easeIO((u - 0.35 - p.d) / 0.95), tw = 0.72 + 0.28 * Math.sin(time * 4.5 + p.p), r = L.size * 0.031 * (0.85 + tw * 0.35);
-            ctx.globalAlpha = seen ? lerp(tw, Math.pow(0.5 + 0.5 * Math.sin(time * 5 + p.p * 3), 5), seen) : tw; ctx.drawImage(emberSpr.cv, tx + lerp(p.ex * a, p.x, b) - r, cy + lerp(p.ey * a + u * 14 * (1 - b), p.y, b) - r, r * 2, r * 2);
-          }
-          ctx.globalAlpha = 1;
+          if (!L.boom) { L.boom = true; shock(tx, cy, L.size * 2.4); if (L.ch === "S") { confetti(W < 700 ? 60 : 150, true); for (let i = 0; i < 7; i += W < 700 ? 3 : 1) launchFirework(W * (0.08 + 0.14 * i), H * (0.12 + Math.random() * 0.2)); } explodeFirework(tx, cy, "willow", FXS() * 0.95); lights.push({ x: tx, y: cy, c: "150,185,255", life: 1.3 }); }
+          const u = t - up;
+          glow(tx, cy, L.size * 1.25, "90,125,255", (0.2 + 0.05 * Math.sin(time * 1.6 + L.i)) * clamp(u));
+          drawGlitter(L.dots, tx, cy, u, "185,205,255");
         }
         ctx.restore();
         if (finale.t > 5.8) replayBtn.classList.add("show");
       }
-      const emberSpr = bake(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fffdf0"); g.addColorStop(0.36, "#ffe28a"); g.addColorStop(0.62, "rgba(255,170,50,.55)"); g.addColorStop(1, "rgba(255,120,20,0)"); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }, 2);
-
       // =========================================================================
       // DIỄN BIẾN
       // =========================================================================
@@ -2467,6 +2629,7 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
           if (s.timer >= 10.6) { go("sky_crack"); createCracks(); }
         } else {
           s.bearX = lerp(s.bearX, five ? W / 2 - 49 * CS : bearHome(), kf);
+          if (s.goatOn && st !== "goat_drop") s.goatY = FY; // luôn đứng trên mặt đất, kể cả khi xoay màn hình
           s.goatX = lerp(s.goatX, five ? W / 2 + 54 * CS : goatHome(), kf);
         }
         if (st !== "walk_2026" && st !== "sky_crack") { s.snow = Math.max(0, s.snow - dt * 0.9); s.flash = Math.max(0, s.flash - dt * 1.5); }
@@ -2575,12 +2738,13 @@ Kính chúc đại gia đình PKS một năm mới An Khang – Thịnh Vượng
         drawCharacters(time);
         drawWaves(dt);
         drawEnvelope();
+        drawFlight(dt);
         drawSparkles(dt);
         if (["climax_2027", "finale"].includes(story.stage)) { story.conf += dt * (W < 700 ? 16 : 34); while (story.conf > 1) { story.conf -= 1; confetti(1); } }
-        drawConfetti(dt);
-        drawSnow(dt, story.snow);
         ctx.restore();
         put(S.vig, 0, 0);
+        drawConfetti(dt);
+        drawSnow(dt, story.snow);
         if (story.flash > 0.01) { ctx.globalAlpha = story.flash; ctx.fillStyle = "#fff3cf"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
         drawCard(dt);
         requestAnimationFrame(animate);
